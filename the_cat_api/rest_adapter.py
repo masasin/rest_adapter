@@ -1,9 +1,11 @@
+from json import JSONDecodeError
 from typing import Optional
 
 import requests
 import requests.packages
 
 from the_cat_api.exceptions import TheCatApiException
+from the_cat_api.models import Result
 
 
 class RestAdapter:
@@ -22,7 +24,7 @@ class RestAdapter:
         endpoint: str,
         params: Optional[dict] = None,
         data: Optional[dict] = None,
-    ) -> list[dict]:
+    ) -> Result:
         full_url = self.url + endpoint
         headers = {"x-api-key": self._api_key}
 
@@ -38,12 +40,21 @@ class RestAdapter:
         except requests.exceptions.RequestException as e:
             raise TheCatApiException("Request failed") from e
 
-        if 200 <= response.status_code <= 299:
-            return response.json()
-        else:
-            raise ValueError(response.text)
+        if not (200 <= response.status_code <= 299):
+            raise TheCatApiException(response.text)
 
-    def get(self, endpoint: str, params: Optional[dict] = None) -> list[dict]:
+        try:
+            data_out = response.json()
+        except (ValueError, JSONDecodeError) as e:
+            raise TheCatApiException("Bad JSON in response") from e
+
+        return Result(
+            status_code=response.status_code,
+            message=response.reason,
+            data=data_out,
+        )
+
+    def get(self, endpoint: str, params: Optional[dict] = None) -> Result:
         return self._do(
             http_method="GET",
             endpoint=endpoint,
@@ -55,7 +66,7 @@ class RestAdapter:
         endpoint: str,
         params: Optional[dict] = None,
         data: Optional[dict] = None,
-    ) -> list[dict]:
+    ) -> Result:
         return self._do(
             http_method="POST",
             endpoint=endpoint,
@@ -68,7 +79,7 @@ class RestAdapter:
         endpoint: str,
         params: Optional[dict] = None,
         data: Optional[dict] = None,
-    ) -> list[dict]:
+    ) -> Result:
         return self._do(
             http_method="DELETE",
             endpoint=endpoint,
