@@ -59,6 +59,23 @@ class Breed(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class Category(BaseModel):
+    id: str
+    name: str
+
+
+class ImageShort(BaseModel):
+    id: int
+    url: str
+    categories: list[Category] = []
+    breeds: list[Breed] = []
+
+
+class ImageFull(ImageShort):
+    created_at: str = None
+    original_filename: str = None
+
+
 class Result(BaseModel):
     status_code: int
     message: str
