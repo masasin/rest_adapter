@@ -3,6 +3,8 @@ from typing import Optional
 import requests
 import requests.packages
 
+from the_cat_api.exceptions import TheCatApiException
+
 
 class RestAdapter:
     def __init__(
@@ -24,14 +26,17 @@ class RestAdapter:
         full_url = self.url + endpoint
         headers = {"x-api-key": self._api_key}
 
-        response = requests.request(
-            method=http_method,
-            url=full_url,
-            verify=self._ssl_verify,
-            headers=headers,
-            params=params,
-            json=data,
-        )
+        try:
+            response = requests.request(
+                method=http_method,
+                url=full_url,
+                verify=self._ssl_verify,
+                headers=headers,
+                params=params,
+                json=data,
+            )
+        except requests.exceptions.RequestException as e:
+            raise TheCatApiException("Request failed") from e
 
         if 200 <= response.status_code <= 299:
             return response.json()
