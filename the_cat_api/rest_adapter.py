@@ -1,3 +1,4 @@
+import sys
 from json import JSONDecodeError
 from typing import Optional
 
@@ -22,24 +23,23 @@ class RestAdapter:
     Adapter for REST requests.
 
     Args:
-        hostname: Normally, api.thecatapi.com.
+        hostname: (Optional) Normally, api.thecatapi.com.
+        ver: (Optional) Normally, always v1
         api_key: (Optional) String used for authentication when POSTing or DELETEing.
         ssl_verify: Normally set to True, but if having SSL/TLS cert validation issues, can turn off with False.
         class_logger: (Optional) The logger for the class.
 
     Attributes:
-        ver: Always v1
 
     """
 
-    ver: "v1"
-
     def __init__(
         self,
-        hostname: str,
+        hostname: str = "api.thecatapi.com",
+        ver: str = "v1",
         api_key: str = "",
         ssl_verify: bool = True,
-        class_logger: Optional[loguru.Logger] = None,
+        class_logger=None,
     ):
         self.url = f"https://{hostname}/{ver}/"
         self._api_key = api_key
@@ -97,17 +97,16 @@ class RestAdapter:
         logger_context |= dict(
             success=is_success,
             status_code=response.status_code,
-            reason=response.text,
         )
 
         if not is_success:
-            self._logger.error("Request failed", **logger_context)
+            self._logger.error("Request failed", reason=response.text, **logger_context)
             raise TheCatApiException(response.text)
 
         try:
             data_out = response.json()
         except (ValueError, JSONDecodeError) as e:
-            self._logger.exception(e, **logger_context)
+            self._logger.exception(e, reason=response.text, **logger_context)
             raise TheCatApiException("Bad JSON in response") from e
 
         self._logger.debug("Request successful", **logger_context)

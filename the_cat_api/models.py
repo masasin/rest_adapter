@@ -1,4 +1,62 @@
-from pydantic import BaseModel
+from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class Fact(BaseModel):
+    id: str
+    text: str
+    language_code: str
+    breed_id: str
+
+
+class Weight(BaseModel):
+    imperial: str
+    metric: str
+
+
+class Breed(BaseModel):
+    id: str
+    name: str
+    alt_names: str = None
+    reference_image_id: str = None
+    cfa_url: str = None
+    vetstreet_url: str = None
+    vcahospitals_url: str = None
+    wikipedia_url: str = None
+    temperament: str = None
+    origin: str = None
+    country_code: str = None
+    country_codes: str = None
+    description: str = None
+    life_span: str = None
+    weight: Weight = None
+    indoor: bool = None
+    lap: bool = None
+    adaptability: int = Field(default=None, ge=1, le=5)
+    affection_level: int = Field(default=None, ge=1, le=5)
+    child_friendly: int = Field(default=None, ge=1, le=5)
+    cat_friendly: int = Field(default=None, ge=1, le=5)
+    dog_friendly: int = Field(default=None, ge=1, le=5)
+    stranger_friendly: int = Field(default=None, ge=1, le=5)
+    energy_level: int = Field(default=None, ge=1, le=5)
+    bidability: int = Field(default=None, ge=1, le=5)
+    grooming: int = Field(default=None, ge=1, le=5)
+    health_issues: int = Field(default=None, ge=1, le=5)
+    intelligence: int = Field(default=None, ge=1, le=5)
+    shedding_level: int = Field(default=None, ge=1, le=5)
+    social_needs: int = Field(default=None, ge=1, le=5)
+    vocalisation: int = Field(default=None, ge=1, le=5)
+    experimental: bool = None
+    hairless: bool = None
+    natural: bool = None
+    rare: bool = None
+    rex: bool = None
+    suppressed_tail: bool = None
+    short_legs: bool = None
+    hypoallergenic: bool = None
+
+    model_config = ConfigDict(extra="forbid")
 
 
 class Result(BaseModel):
