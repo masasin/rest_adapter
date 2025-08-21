@@ -65,7 +65,7 @@ class Category(BaseModel):
 
 
 class ImageShort(BaseModel):
-    id: int
+    id: str
     url: str
     categories: list[Category] = []
     breeds: list[Breed] = []
