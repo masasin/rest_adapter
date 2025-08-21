@@ -23,6 +23,12 @@ class TheCatApi:
         )
 
     def get_kitty(self) -> ImageShort:
-        result = self._rest_adapter.get(endpoint="images/search")
-        kitty_img = ImageShort(**result.data[0])
-        return kitty_img
+        return self.get_clowder_of_kitties(amount=1)[0]
+
+    def get_clowder_of_kitties(self, amount: int = 1) -> list[ImageShort]:
+        result = self._rest_adapter.get(endpoint=f"images/search?limit={amount}")
+        kitty_image_list = [ImageShort(**d) for d in result.data]
+        return kitty_image_list
+
+    def fetch_image_data(self, image: ImageShort):
+        image.data = self._rest_adapter.fetch_data(image.url)

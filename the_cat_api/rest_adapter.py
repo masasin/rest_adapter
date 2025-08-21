@@ -116,6 +116,34 @@ class RestAdapter:
             data=data_out,
         )
 
+    def fetch_data(self, url: str) -> bytes:
+        http_method = "GET"
+        logger_context = dict(method=http_method, url=url)
+
+        try:
+            self._logger.debug("Fetching data", **logger_context)
+            response = requests.request(
+                method=http_method,
+                url=url,
+                verify=self._ssl_verify,
+            )
+        except requests.exceptions.RequestException as e:
+            self._logger.exception(e, **logger_context)
+            raise TheCatApiException("Fetch failed") from e
+
+        is_success = 200 <= response.status_code <= 299
+        logger_context |= dict(
+            success=is_success,
+            status_code=response.status_code,
+        )
+
+        if not is_success:
+            self._logger.error("Fetch failed", reason=response.text, **logger_context)
+            raise TheCatApiException(response.text)
+
+        self._logger.debug("Fetch successful", **logger_context)
+        return response.content
+
     def get(self, endpoint: str, params: Optional[dict] = None) -> Result:
         return self._do(
             http_method="GET",

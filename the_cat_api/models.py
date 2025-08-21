@@ -1,6 +1,10 @@
+from pathlib import Path
 from typing import Optional
 
+from loguru import logger
 from pydantic import BaseModel, ConfigDict, Field
+
+from the_cat_api.exceptions import TheCatApiException
 
 
 class Fact(BaseModel):
@@ -69,6 +73,27 @@ class ImageShort(BaseModel):
     url: str
     categories: list[Category] = []
     breeds: list[Breed] = []
+    data: bytes = bytes()
+
+    def save(
+        self,
+        path: Path = Path("~/Downloads").expanduser(),
+        filename: Optional[str] = None,
+    ):
+        if not self.data:
+            raise TheCatApiException("No data to save")
+        try:
+            save_file_name = (
+                filename if filename is not None else self.url.split("/")[-1]
+            )
+            save_path = path / save_file_name
+            path.mkdir(parents=True, exist_ok=True)
+            with open(save_path, "wb") as f:
+                f.write(self.data)
+            logger.debug(f"Saved image to {save_path}")
+        except Exception as e:
+            logger.exception(e)
+            raise TheCatApiException(e) from e
 
 
 class ImageFull(ImageShort):

@@ -16,6 +16,14 @@ def kitty():
     print(result)
 
 
+def pic():
+    catapi = TheCatApi()
+    kitty = catapi.get_kitty()
+    catapi.fetch_image_data(kitty)
+    kitty.save()
+
+
 if __name__ == "__main__":
     # breeds()
-    kitty()
+    # kitty()
+    pic()
