@@ -18,11 +18,26 @@ logger.add(
 
 
 class RestAdapter:
+    """
+    Adapter for REST requests.
+
+    Args:
+        hostname: Normally, api.thecatapi.com.
+        api_key: (Optional) String used for authentication when POSTing or DELETEing.
+        ssl_verify: Normally set to True, but if having SSL/TLS cert validation issues, can turn off with False.
+        class_logger: (Optional) The logger for the class.
+
+    Attributes:
+        ver: Always v1
+
+    """
+
+    ver: "v1"
+
     def __init__(
         self,
         hostname: str,
         api_key: str = "",
-        ver: str = "v1",
         ssl_verify: bool = True,
         class_logger: Optional[loguru.Logger] = None,
     ):
@@ -43,6 +58,23 @@ class RestAdapter:
         params: Optional[dict] = None,
         data: Optional[dict] = None,
     ) -> Result:
+        """
+        Send an HTTP request
+
+        Args:
+            http_method: The method to send.
+            endpoint: The endpoint to send the request to.
+            params: The params to pass alongside the request. Defaults to None.
+            data: The data to send as JSON alongside the request. Defaults to None.
+
+        Raises:
+            TheCatApiException: If the request cannot be completed, the status is not in the 200s,
+                or JSON decoding fails.
+
+        Returns:
+            Result: The result of a successful call.
+
+        """
         full_url = self.url + endpoint
         headers = {"x-api-key": self._api_key}
 
