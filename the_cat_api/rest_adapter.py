@@ -14,6 +14,30 @@ class RestAdapter:
         if not ssl_verify:
             requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]
 
+    def _do(
+        self,
+        http_method: str,
+        endpoint: str,
+        params: Optional[dict] = None,
+        data: Optional[dict] = None,
+    ) -> list[dict]:
+        full_url = self.url + endpoint
+        headers = {"x-api-key": self._api_key}
+
+        response = requests.request(
+            method=http_method,
+            url=full_url,
+            verify=self._ssl_verify,
+            headers=headers,
+            params=params,
+            json=data,
+        )
+
+        if 200 <= response.status_code <= 299:
+            return response.json()
+        else:
+            raise ValueError(response.text)
+
     def get(self, endpoint: str, params: Optional[dict] = None) -> list[dict]:
         return self._do(
             http_method="GET",
@@ -46,27 +70,3 @@ class RestAdapter:
             params=params,
             data=data,
         )
-
-    def _do(
-        self,
-        http_method: str,
-        endpoint: str,
-        params: Optional[dict] = None,
-        data: Optional[dict] = None,
-    ) -> list[dict]:
-        full_url = self.url + endpoint
-        headers = {"x-api-key": self._api_key}
-
-        response = requests.request(
-            method=http_method,
-            url=full_url,
-            verify=self._ssl_verify,
-            headers=headers,
-            params=params,
-            json=data,
-        )
-
-        if 200 <= response.status_code <= 299:
-            return response.json()
-        else:
-            raise ValueError(response.text)
