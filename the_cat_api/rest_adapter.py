@@ -34,6 +34,18 @@ class RestAdapter:
             data=data,
         )
 
+    def delete(
+        self,
+        endpoint: str,
+        params: Optional[dict] = None,
+        data: Optional[dict] = None,
+    ) -> list[dict]:
+        return self._do(
+            http_method="DELETE",
+            endpoint=endpoint,
+            params=params,
+            data=data,
+        )
 
     def _do(
         self,
