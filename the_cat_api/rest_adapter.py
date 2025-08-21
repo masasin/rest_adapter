@@ -15,19 +15,11 @@ class RestAdapter:
             requests.packages.urllib3.disable_warnings()  # type: ignore[attr-defined]
 
     def get(self, endpoint: str, params: Optional[dict] = None) -> list[dict]:
-        full_url = self.url + endpoint
-        headers = {"x-api-key": self._api_key}
-
-        response = requests.get(
-            url=full_url,
-            verify=self._ssl_verify,
-            headers=headers,
+        return self._do(
+            http_method="GET",
+            endpoint=endpoint,
             params=params,
         )
-
-        if 200 <= response.status_code <= 299:
-            return response.json()
-        raise ValueError(response.text)
 
     def post(
         self,
@@ -35,10 +27,26 @@ class RestAdapter:
         params: Optional[dict] = None,
         data: Optional[dict] = None,
     ) -> list[dict]:
+        return self._do(
+            http_method="POST",
+            endpoint=endpoint,
+            params=params,
+            data=data,
+        )
+
+
+    def _do(
+        self,
+        http_method: str,
+        endpoint: str,
+        params: Optional[dict] = None,
+        data: Optional[dict] = None,
+    ) -> list[dict]:
         full_url = self.url + endpoint
         headers = {"x-api-key": self._api_key}
 
-        response = requests.post(
+        response = requests.request(
+            method=http_method,
             url=full_url,
             verify=self._ssl_verify,
             headers=headers,
@@ -48,4 +56,5 @@ class RestAdapter:
 
         if 200 <= response.status_code <= 299:
             return response.json()
-        raise ValueError(response.text)
+        else:
+            raise ValueError(response.text)
